@@ -9,6 +9,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.utils.flash import get_flashes, get_errors
 from app.controllers.auth import auth_controller, admin_controller, user_controller
 from app.controllers.category import category_controller
+from app.controllers.pandas import pandas_controller
 from app.controllers import pdf_extraction_controller
 
 from app.core.templates import templates
@@ -133,3 +134,4 @@ app.include_router(admin_controller.router)
 app.include_router(user_controller.router)
 app.include_router(category_controller.router)
 app.include_router(pdf_extraction_controller.router)
+app.include_router(pandas_controller.router)

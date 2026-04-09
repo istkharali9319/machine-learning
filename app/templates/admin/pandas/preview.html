@@ -1,0 +1,70 @@
+<h1>Preview</h1>{% extends "admin/layouts/base.html" %}
+
+{% block title %}Pandas Preview{% endblock %}
+{% block page_breadcrumb %}Pandas{% endblock %}
+{% block page_title_label %}PANDAS PREVIEW{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="page-title">Pandas Preview</h1>
+    <p class="page-subtitle mb-0">Preview your pandas data</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-people-fill me-2" style="color:var(--nas-blue)"></i>Sheet Preview</span>
+    <div>
+    <div class="right">
+        <label class="btn btn-success">{{  shape[0] }} Rows, {{ shape[1] }} Columns</label>
+    </div>
+  </div>
+  </div>
+  
+
+  {% include "errors/errors.html" %}
+  {% include "errors/flash.html" %}
+
+  <div class="table-responsive">
+    <table class="nas-table">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>City</th>
+          <th>Math_Score</th>
+          <th>English_Score</th>
+          <th>Science_Score</th>
+          <th>Attendance_%</th>
+          <th>Fee Paid</th>
+          <th>Grade</th>
+          <th>Join Date</th>         
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+           {% for row in data %}
+            <td>{{ row.StudentID }}</td>
+            <td>{{ row.Name }}</td>
+            <td>{{ row.Name }}</td>
+            <td>{{ row.Gender}}</td>
+            <td>{{ row.City}}</td>
+            <td>{{ row.Math_Score }}</td>
+            <td>{{ row.English_Score}}</td>
+            <td>{{ row.Science_Score }}</td>
+            <td>{{ row['Attendance_%'] }}</td>
+            <td>{{ row.Fee_Paid}}</td>
+            <td>{{ row.Grade }}</td>
+            <td>{{ row.Join_Date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

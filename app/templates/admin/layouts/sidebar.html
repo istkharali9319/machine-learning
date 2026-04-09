@@ -42,7 +42,34 @@
        href="/admin/pdf-extraction">
       <i class="bi bi-file-pdf-fill"></i> PDF Extraction
     </a>
+
+    <a class="nas-link {% if '/admin/pandas' in request.url.path %}active{% endif %}"
+       data-bs-toggle="collapse"
+       data-bs-target="#colPandas"
+       aria-expanded="{% if '/admin/pandas' in request.url.path %}true{% else %}false{% endif %}">
+      <i class="bi bi-people-fill"></i> Pandas
+      <i class="bi bi-chevron-right caret ms-auto"></i>
+    </a>
+    <div class="collapse nas-submenu {% if '/admin/pandas' in request.url.path %}show{% endif %}"
+         id="colPandas">
+      <a class="sub-link {% if request.url.path == '/admin/pandas/preview' %}active{% endif %}"
+         href="/admin/pandas/preview">Preview</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/summary' %}active{% endif %}"
+         href="/admin/pandas/summary">Summary</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/missing' %}active{% endif %}"
+         href="/admin/pandas/missing">Missing</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/value-count' %}active{% endif %}"
+         href="/admin/pandas/value-count">Value Count</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/group-by' %}active{% endif %}"
+         href="/admin/pandas/group-by">Group By</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/correlation' %}active{% endif %}"
+         href="/admin/pandas/correlation">Correlation</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/top-n' %}active{% endif %}"
+         href="/admin/pandas/top-n">Top N</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/filter' %}active{% endif %}"
+         href="/admin/pandas/filtter">Filter</a>
+      <a class="sub-link {% if request.url.path == '/admin/pandas/clean' %}active{% endif %}"
+         href="/admin/pandas/clean">Clean</a>
+    </div>
   </div>
-
-
 </nav>
