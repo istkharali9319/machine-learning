@@ -1,0 +1,80 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}User Management{% endblock %}
+{% block page_breadcrumb %}Users{% endblock %}
+{% block page_title_label %}USER MANAGEMENT{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="page-title">User Management</h1>
+    <p class="page-subtitle mb-0">Manage admin and user accounts</p>
+  </div>
+  <a href="/admin/users/create" class="btn-nas btn-nas-orange">
+    <i class="bi bi-plus-lg"></i> Add User
+  </a>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-people-fill me-2" style="color:var(--nas-blue)"></i>All Users</span>
+  </div>
+
+  {% include "errors/errors.html" %}
+  {% include "errors/flash.html" %}
+
+  <div class="table-responsive">
+    <table class="nas-table">
+      <thead>
+        <tr>
+          <th>Avatar</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <div class="user-ava" style="width:34px;height:34px;font-size:12px;">
+              {%- set _p = user.name.split() -%}
+              {%- if _p|length >= 2 -%}{{ _p[0][0]|upper }}{{ _p[-1][0]|upper }}{%- else -%}{{ (user.name[:2])|upper }}{%- endif -%}
+            </div>
+          </td>
+          <td class="cell-name">{{ user.name }}</td>
+          <td class="cell-muted">{{ user.email }}</td>
+          <td>
+            <span class="nas-badge {% if user.role == 'admin' %}badge-admin{% else %}badge-user{% endif %}">
+              {{ user.role | capitalize }}
+            </span>
+          </td>
+          <td>
+            <span class="nas-badge {% if user.status == 1 %}badge-active{% else %}badge-inactive{% endif %}">
+              {{ "Active" if user.status == 1 else "Inactive" }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a class="tbl-btn" href="/admin/users/{{ user.id }}/edit" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form action="/admin/users/{{ user.id }}/delete" method="post" style="display:inline"
+                    onsubmit="return confirm('Delete this user?')">
+                <button type="submit" class="tbl-btn del" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

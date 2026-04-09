@@ -1,0 +1,159 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_breadcrumb %}Profile{% endblock %}
+{% block page_title_label %}MY PROFILE{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeSlideUp   { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+  .anim-header { animation: fadeSlideDown .4s ease both; }
+  .anim-panel  { animation: fadeSlideUp   .4s ease both; animation-delay:.1s; }
+  .anim-row-1  { animation: fadeSlideUp   .4s ease both; animation-delay:.2s; }
+  .anim-row-2  { animation: fadeSlideUp   .4s ease both; animation-delay:.32s; }
+  .anim-footer { animation: fadeSlideUp   .4s ease both; animation-delay:.42s; }
+
+  .nas-control { transition: border-color .2s, box-shadow .2s, transform .15s !important; }
+  .nas-control:focus { transform: translateY(-1px); }
+
+  .btn-nas-primary { transition: background .15s, transform .15s, box-shadow .2s !important; }
+  .btn-nas-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,81,137,.25); }
+  .btn-nas-primary:active { transform: translateY(0); box-shadow: none; }
+  .btn-nas-ghost { transition: background .15s, transform .15s !important; }
+  .btn-nas-ghost:hover { transform: translateY(-1px); }
+
+  /* Avatar preview */
+  .avatar-preview {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: 3px solid rgba(76,193,224,.35);
+    object-fit: cover;
+    transition: border-color .2s, transform .2s;
+  }
+  .avatar-preview:hover { border-color: var(--nas-sky); transform: scale(1.05); }
+
+  /* Avatar initials fallback */
+  .avatar-initials {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--nas-blue);
+    border: 3px solid rgba(76,193,224,.35);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 22px; color: #fff;
+    flex-shrink: 0;
+    transition: border-color .2s, transform .2s;
+  }
+  .avatar-initials:hover { border-color: var(--nas-sky); transform: scale(1.05); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle mb-0">Update your name, email and avatar</p>
+  </div>
+</div>
+
+<div class="row justify-content-start">
+  <div class="col-12 col-lg-8 col-xl-7">
+    <div class="panel anim-panel">
+      <div class="panel-header">
+        <span class="panel-title">
+          <i class="bi bi-person-circle me-2" style="color:var(--nas-blue)"></i>Profile Details
+        </span>
+      </div>
+      <div class="panel-body">
+        {% include "errors/errors.html" %}
+        {% include "errors/flash.html" %}
+
+        <form method="post" action="/admin/profile/update" enctype="multipart/form-data">
+
+          <!-- Row 1: Name + Email -->
+          <div class="row g-3 mb-3 anim-row-1">
+            <div class="col-12 col-md-6">
+              <label class="nas-label">Name</label>
+              <input type="text" name="name" value="{{ user.name }}" class="nas-control">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="nas-label">Email</label>
+              <input type="email" name="email" value="{{ user.email }}" class="nas-control">
+            </div>
+          </div>
+
+          <!-- Row 2: Avatar -->
+          <div class="row g-3 mb-1 anim-row-2">
+            <div class="col-12">
+              <label class="nas-label">Avatar</label>
+              <div class="d-flex align-items-center gap-4 mt-1"
+                   style="padding:16px 18px;background:#f8fafc;border:1px solid #e3e8ef;border-radius:8px;">
+
+                {% if user.image %}
+                <img id="avatar-preview"
+                     src="{{ user.image }}"
+                     class="avatar-preview" alt="Current avatar">
+                {% else %}
+                  {%- set _n = user.name or '' -%}
+                  {%- set _p = _n.split() -%}
+                  {%- if _p|length >= 2 -%}{%- set _ini = _p[0][0]|upper ~ _p[-1][0]|upper -%}
+                  {%- elif _p -%}{%- set _ini = (_p[0][:2])|upper -%}
+                  {%- else -%}{%- set _ini = '?' -%}
+                  {%- endif -%}
+                <div class="avatar-initials" id="avatar-preview">{{ _ini }}</div>
+                {% endif %}
+
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:12px;font-weight:600;color:var(--nas-night);margin-bottom:6px;">Change Avatar</div>
+                  <input type="file" name="image" id="avatar-input" class="nas-control" accept="image/*"
+                         style="height:auto;padding:6px 12px;">
+                  <div class="form-hint">Leave empty to keep current avatar</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+            <a href="/admin/dashboard" class="btn-nas btn-nas-ghost btn-nas-sm">Cancel</a>
+            <button type="submit" class="btn-nas btn-nas-primary">
+              <i class="bi bi-check-lg me-1"></i> Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input   = document.getElementById('avatar-input');
+  var preview = document.getElementById('avatar-preview');
+  if (!input || !preview) return;
+
+  input.addEventListener('change', function () {
+    var file = this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      // Replace initials div with an img if needed
+      if (preview.tagName === 'DIV') {
+        var img = document.createElement('img');
+        img.id        = 'avatar-preview';
+        img.className = 'avatar-preview';
+        img.alt       = 'Avatar preview';
+        preview.replaceWith(img);
+        preview = img;
+      }
+      preview.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+})();
+</script>
+{% endblock %}

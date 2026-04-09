@@ -1,0 +1,256 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_breadcrumb %}Dashboard{% endblock %}
+{% block page_title_label %}DASHBOARD{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Entrance animations ── */
+  @keyframes fadeSlideDown {
+    from { opacity:0; transform:translateY(-16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity:0; transform:translateY(28px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes countUp {
+    from { opacity:0; transform:scale(.85); }
+    to   { opacity:1; transform:scale(1); }
+  }
+
+  .anim-header { animation: fadeSlideDown .4s ease both; }
+  .anim-card-1 { animation: fadeSlideUp  .4s ease both; animation-delay:.08s; }
+  .anim-card-2 { animation: fadeSlideUp  .4s ease both; animation-delay:.16s; }
+  .anim-card-3 { animation: fadeSlideUp  .4s ease both; animation-delay:.24s; }
+  .anim-card-4 { animation: fadeSlideUp  .4s ease both; animation-delay:.32s; }
+  .anim-panel  { animation: fadeSlideUp  .4s ease both; animation-delay:.42s; }
+
+  .stat-val { animation: countUp .5s ease both; animation-delay:.35s; }
+
+  /* ── Enhanced stat cards ── */
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s !important;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,45,86,.1) !important;
+  }
+  .stat-card-icon {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-bottom: 14px;
+  }
+  .stat-card-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: -18px; right: -18px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: .04;
+    background: currentColor;
+  }
+
+  /* ── Table rows ── */
+  .nas-table tbody tr {
+    animation: fadeSlideUp .35s ease both;
+    transition: background .15s;
+  }
+  {% for i in range(20) %}
+  .nas-table tbody tr:nth-child({{ i+1 }}) { animation-delay:{{ 0.48 + i*0.07 }}s; }
+  {% endfor %}
+
+  /* ── Upload button ── */
+  .btn-nas-orange {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-nas-orange:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(239,171,30,.35) !important;
+  }
+
+  /* ── Upload New button ── */
+  .btn-nas-outline {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-nas-outline:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,81,137,.12) !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle mb-0">PDF link extraction overview</p>
+  </div>
+  <a href="/admin/pdf-extraction" class="btn-nas btn-nas-orange">
+    <i class="bi bi-upload"></i> Upload PDF
+  </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-xl-3 anim-card-1">
+    <div class="stat-card" style="color:var(--nas-blue)">
+      <div class="stat-card-row">
+        <div>
+          <div class="stat-lbl">PDFs Processed</div>
+          <div class="stat-val">{{ total_pdfs }}</div>
+        </div>
+        <div class="stat-card-icon" style="background:rgba(0,81,137,.08);">
+          <i class="bi bi-file-earmark-pdf-fill" style="color:var(--nas-blue)"></i>
+        </div>
+      </div>
+      <div class="stat-delta up mt-2">
+        <i class="bi bi-arrow-up-short"></i> Total uploaded
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3 anim-card-2">
+    <div class="stat-card" style="border-top-color:var(--nas-sky);color:var(--nas-sky)">
+      <div class="stat-card-row">
+        <div>
+          <div class="stat-lbl" style="color:var(--nas-gray)">Links Extracted</div>
+          <div class="stat-val" style="color:var(--nas-night)">{{ total_links }}</div>
+        </div>
+        <div class="stat-card-icon" style="background:rgba(76,193,224,.1);">
+          <i class="bi bi-link-45deg" style="color:var(--nas-sky)"></i>
+        </div>
+      </div>
+      <div class="stat-delta up mt-2" style="color:var(--nas-gray)">
+        <i class="bi bi-layers"></i> Across all PDFs
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3 anim-card-3">
+    <div class="stat-card success" style="color:#1D9E75">
+      <div class="stat-card-row">
+        <div>
+          <div class="stat-lbl" style="color:#1D9E75">Valid Links</div>
+          <div class="stat-val" style="color:#1D9E75">{{ total_valid }}</div>
+        </div>
+        <div class="stat-card-icon" style="background:rgba(29,158,117,.1);">
+          <i class="bi bi-patch-check-fill" style="color:#1D9E75"></i>
+        </div>
+      </div>
+      <div class="stat-delta up mt-2">
+        <i class="bi bi-check-circle-fill"></i> {{ valid_pct }}% match rate
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3 anim-card-4">
+    <div class="stat-card warn" style="color:var(--nas-orange)">
+      <div class="stat-card-row">
+        <div>
+          <div class="stat-lbl" style="color:var(--nas-orange)">Invalid Links</div>
+          <div class="stat-val" style="color:var(--nas-orange)">{{ total_invalid }}</div>
+        </div>
+        <div class="stat-card-icon" style="background:rgba(239,171,30,.1);">
+          <i class="bi bi-exclamation-triangle-fill" style="color:var(--nas-orange)"></i>
+        </div>
+      </div>
+      <div class="stat-delta down mt-2">
+        <i class="bi bi-x-circle-fill"></i> Not matched in text
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent Extractions -->
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title">
+      <i class="bi bi-clock-history me-2" style="color:var(--nas-blue)"></i>Recent Extractions
+    </span>
+    <a href="/admin/pdf-extraction" class="btn-nas btn-nas-outline btn-nas-sm">
+      Upload New <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  {% if recent_files %}
+  <div class="table-responsive">
+    <table class="nas-table">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th class="text-center">Total Links</th>
+          <th class="text-center">Valid</th>
+          <th class="text-center">Invalid</th>
+          <th class="text-center">Match Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in recent_files %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:34px;height:34px;border-radius:8px;background:#FAECE7;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi bi-file-pdf-fill" style="color:#D85A30;font-size:16px;"></i>
+              </div>
+              <span class="cell-name" style="font-size:.85rem;">{{ f.filename }}</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:var(--nas-night);">{{ f.links }}</span>
+          </td>
+          <td class="text-center">
+            <span class="nas-badge badge-active">{{ f.valid }}</span>
+          </td>
+          <td class="text-center">
+            <span class="nas-badge badge-pending">{{ f.invalid }}</span>
+          </td>
+          <td class="text-center" style="min-width:140px;">
+            {% if f.links > 0 %}
+              {% set pct = (f.valid / f.links * 100) | round | int %}
+              <div class="d-flex align-items-center justify-content-center gap-2">
+                <div style="flex:1;max-width:90px;height:6px;background:#e3e8ef;border-radius:4px;overflow:hidden;">
+                  <div style="width:{{ pct }}%;height:100%;background:{% if pct >= 80 %}#1D9E75{% elif pct >= 50 %}var(--nas-blue){% else %}var(--nas-orange){% endif %};border-radius:4px;"></div>
+                </div>
+                <small style="font-weight:700;color:var(--nas-night);min-width:34px;">{{ pct }}%</small>
+              </div>
+            {% else %}
+              <span class="cell-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="width:72px;height:72px;border-radius:18px;background:rgba(0,81,137,.06);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <i class="bi bi-file-earmark-arrow-up" style="font-size:2rem;color:var(--nas-blue);opacity:.4;"></i>
+    </div>
+    <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;color:var(--nas-night);margin-bottom:6px;">No PDFs processed yet</div>
+    <div style="font-size:13px;color:var(--nas-gray);margin-bottom:14px;">Upload your first PDF to see extraction results here.</div>
+    <a href="/admin/pdf-extraction" class="btn-nas btn-nas-primary btn-nas-sm">
+      <i class="bi bi-upload me-1"></i> Upload PDF
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

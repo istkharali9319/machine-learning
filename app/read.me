@@ -1,0 +1,6 @@
+CREATE DATABASE fastapi_mvc CHARACTER SET utf8mb4;
+
+CREATE USER 'fastapi_user'@'localhost' IDENTIFIED BY 'StrongPassword123#$%';
+GRANT ALL PRIVILEGES ON fastapi_mvc.* TO 'fastapi_user'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;

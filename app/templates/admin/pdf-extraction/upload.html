@@ -1,0 +1,180 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Upload PDF{% endblock %}
+{% block page_breadcrumb %}PDF Extraction › Upload{% endblock %}
+{% block page_title_label %}UPLOAD PDF{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeSlideUp   { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+  .anim-header { animation: fadeSlideDown .4s ease both; }
+  .anim-panel  { animation: fadeSlideUp   .4s ease both; animation-delay:.1s; }
+
+  /* ── Drop Zone ── */
+  .drop-zone {
+    border: 2px dashed #c8d8e8;
+    border-radius: 12px;
+    padding: 52px 24px;
+    text-align: center;
+    background: #f8fbfd;
+    transition: border-color .2s, background .2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--nas-sky);
+    background: rgba(76,193,224,.05);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: rgba(0,81,137,.08);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 28px; color: var(--nas-blue);
+    transition: transform .2s, background .2s;
+  }
+  .drop-zone:hover .drop-icon { transform: translateY(-4px); background: rgba(0,81,137,.14); }
+  .drop-title { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 16px; color: var(--nas-night); margin-bottom: 5px; }
+  .drop-sub { font-size: 13px; color: var(--nas-gray); }
+  .drop-sub span { color: var(--nas-blue); font-weight: 600; text-decoration: underline; }
+  .drop-limit { font-size: 11px; color: #aab4be; margin-top: 10px; }
+
+  .file-pill {
+    display: none; align-items: center; gap: 10px;
+    background: #EBF4FA; border: 1px solid #b0d0e8;
+    border-radius: 9px; padding: 10px 16px;
+    font-size: 13px; color: var(--nas-night); font-weight: 600;
+    margin-top: 14px; overflow: hidden;
+  }
+  .file-pill.show { display: flex; }
+  .file-pill i { color: #D85A30; font-size: 18px; flex-shrink: 0; }
+  .file-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .btn-upload {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-upload:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,81,137,.28) !important;
+  }
+  .btn-upload:active { transform: translateY(0) !important; box-shadow: none !important; }
+
+  #processing-msg {
+    background: rgba(0,81,137,.04); border: 1px solid #d0e8f5;
+    border-radius: 9px; padding: 12px 16px; margin-top: 12px;
+    font-size: 13px; color: var(--nas-gray);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Upload PDF</h1>
+    <p class="page-subtitle mb-0">Extract all URLs from a PDF and download results as Excel</p>
+  </div>
+  <a href="/admin/pdf-extraction" class="btn-nas btn-nas-outline btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to History
+  </a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+  <strong>Error:</strong> {{ error }}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row justify-content-center anim-panel">
+  <div class="col-12 col-lg-7 col-xl-6">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="bi bi-file-earmark-arrow-up me-2" style="color:var(--nas-blue)"></i>Select PDF File</span>
+      </div>
+      <div class="panel-body">
+        <form method="post" action="/admin/pdf-extraction/process"
+              enctype="multipart/form-data" id="upload-form">
+
+          <div class="drop-zone" id="drop-zone">
+            <input type="file" name="file" id="pdf_file" accept=".pdf" required>
+            <div class="drop-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
+            <div class="drop-title">Drag &amp; drop your PDF here</div>
+            <div class="drop-sub">or <span>browse to choose a file</span></div>
+            <div class="drop-limit">PDF files only</div>
+          </div>
+
+          <div class="file-pill" id="file-pill">
+            <i class="bi bi-file-pdf-fill"></i>
+            <span id="file-name">—</span>
+            <button type="button" id="clear-file"
+                    style="background:none;border:none;padding:0;margin-left:auto;color:var(--nas-gray);font-size:15px;cursor:pointer;flex-shrink:0;"
+                    title="Remove">
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </div>
+
+          <div class="form-footer-bar" style="margin:-18px;margin-top:18px;">
+            <a href="/admin/pdf-extraction" class="btn-nas btn-nas-ghost btn-nas-sm">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn-nas btn-nas-primary btn-upload">
+              <i class="bi bi-cpu me-1"></i> Extract &amp; Save
+            </button>
+          </div>
+        </form>
+
+        <div id="processing-msg" class="d-none d-flex align-items-center gap-2 mt-0" style="margin:0 -18px -18px;border-radius:0 0 10px 10px;border-top:1px solid #d0e8f5;border-left:none;border-right:none;border-bottom:none;">
+          <div class="spinner-border spinner-border-sm" style="color:var(--nas-blue)" role="status"></div>
+          <span>Processing your PDF… this may take a moment</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var dropZone  = document.getElementById('drop-zone');
+  var fileInput = document.getElementById('pdf_file');
+  var filePill  = document.getElementById('file-pill');
+  var fileName  = document.getElementById('file-name');
+  var clearBtn  = document.getElementById('clear-file');
+  var submitBtn = document.getElementById('submit-btn');
+  var procMsg   = document.getElementById('processing-msg');
+
+  function showFile(name) { fileName.textContent = name; filePill.classList.add('show'); }
+  function clearFile() { fileInput.value = ''; filePill.classList.remove('show'); fileName.textContent = '—'; }
+
+  fileInput.addEventListener('change', function () { if (this.files.length) showFile(this.files[0].name); else clearFile(); });
+  clearBtn.addEventListener('click', function (e) { e.stopPropagation(); clearFile(); });
+
+  ['dragenter','dragover'].forEach(function (evt) {
+    dropZone.addEventListener(evt, function (e) { e.preventDefault(); dropZone.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(function (evt) {
+    dropZone.addEventListener(evt, function (e) { e.preventDefault(); dropZone.classList.remove('dragover'); });
+  });
+  dropZone.addEventListener('drop', function (e) {
+    var file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      var dt = new DataTransfer(); dt.items.add(file);
+      fileInput.files = dt.files; showFile(file.name);
+    }
+  });
+
+  document.getElementById('upload-form').addEventListener('submit', function () {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Processing…';
+    procMsg.classList.remove('d-none');
+    procMsg.classList.add('d-flex');
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Extraction Results{% endblock %}
+{% block page_breadcrumb %}PDF Extraction › Results{% endblock %}
+{% block page_title_label %}EXTRACTION RESULTS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="page-title">Extraction Results</h1>
+    <p class="page-subtitle mb-0">{{ slug }}</p>
+  </div>
+  <a href="/admin/pdf-extraction" class="btn-nas btn-nas-outline btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back
+  </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-lbl">Total Links</div>
+      <div class="stat-val">{{ total_links }}</div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card success">
+      <div class="stat-lbl" style="color:#1D9E75">Valid</div>
+      <div class="stat-val" style="color:#1D9E75">{{ valid_links }}</div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card warn">
+      <div class="stat-lbl" style="color:var(--nas-orange)">Invalid</div>
+      <div class="stat-val" style="color:var(--nas-orange)">{{ invalid_links }}</div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card" style="border-top:3px solid #4CC1E0;">
+      <div class="stat-lbl" style="color:#0077A8">Emails</div>
+      <div class="stat-val" style="color:#0077A8">{{ email_count }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Download Panel -->
+<div class="row">
+  <div class="col-12 col-lg-6">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="bi bi-download me-2" style="color:var(--nas-blue)"></i>Download Files</span>
+      </div>
+      <div class="panel-body">
+        <div class="d-flex gap-3 flex-wrap">
+          {% if excel_exists %}
+          <a href="/admin/pdf-extraction/download/excel/{{ slug }}"
+             class="btn-nas btn-nas-primary">
+            <i class="bi bi-file-earmark-excel-fill"></i> Download Excel
+          </a>
+          {% endif %}
+          {% if pdf_exists %}
+          <a href="/admin/pdf-extraction/download/pdf/{{ slug }}"
+             class="btn-nas btn-nas-outline">
+            <i class="bi bi-file-pdf-fill"></i> Download PDF
+          </a>
+          {% endif %}
+        </div>
+        <hr style="border-color:#e3e8ef;margin:18px 0;">
+        <a href="/admin/pdf-extraction" class="btn-nas btn-nas-ghost btn-nas-sm">
+          <i class="bi bi-upload me-1"></i> Process another PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

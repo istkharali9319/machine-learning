@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- QBS brand: red Q, blue B, navy S -->
+  <rect width="32" height="32" rx="6" fill="#002D56"/>
+  <text x="5" y="22" font-family="Arial Black, Arial, sans-serif" font-size="13"
+        font-weight="900" fill="#E8272A">Q</text>
+  <text x="13" y="22" font-family="Arial Black, Arial, sans-serif" font-size="13"
+        font-weight="900" fill="#4CC1E0">B</text>
+  <text x="21" y="22" font-family="Arial Black, Arial, sans-serif" font-size="13"
+        font-weight="900" fill="#ffffff">S</text>
+</svg>

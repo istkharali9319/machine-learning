@@ -1,0 +1,117 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Edit User{% endblock %}
+{% block page_breadcrumb %}Users › Edit{% endblock %}
+{% block page_title_label %}EDIT USER{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeSlideUp   { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+
+  .anim-header { animation: fadeSlideDown .4s ease both; }
+  .anim-panel  { animation: fadeSlideUp  .4s ease both; animation-delay:.1s; }
+  .anim-row-1  { animation: fadeSlideUp  .4s ease both; animation-delay:.2s; }
+  .anim-row-2  { animation: fadeSlideUp  .4s ease both; animation-delay:.32s; }
+  .anim-row-3  { animation: fadeSlideUp  .4s ease both; animation-delay:.44s; }
+  .anim-footer { animation: fadeSlideUp  .4s ease both; animation-delay:.54s; }
+
+  .nas-control { transition: border-color .2s, box-shadow .2s, transform .15s !important; }
+  .nas-control:focus { transform: translateY(-1px); }
+
+  .btn-nas-primary { transition: background .15s, transform .15s, box-shadow .2s !important; }
+  .btn-nas-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,81,137,.25); }
+  .btn-nas-primary:active { transform: translateY(0); box-shadow: none; }
+  .btn-nas-ghost   { transition: background .15s, transform .15s !important; }
+  .btn-nas-ghost:hover { transform: translateY(-1px); }
+  .btn-nas-outline { transition: background .15s, transform .15s, box-shadow .2s !important; }
+  .btn-nas-outline:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,81,137,.12); }
+
+  /* Avatar preview ring */
+  .avatar-preview {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: 3px solid rgba(76,193,224,.35);
+    object-fit: cover;
+    transition: border-color .2s, transform .2s;
+  }
+  .avatar-preview:hover { border-color: var(--nas-sky); transform: scale(1.05); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Edit User</h1>
+    <p class="page-subtitle mb-0">Update account details for {{ user.name }}</p>
+  </div>
+  <a href="/admin/users" class="btn-nas btn-nas-outline btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to Users
+  </a>
+</div>
+
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title">
+      <i class="bi bi-pencil-square me-2" style="color:var(--nas-blue)"></i>Account Details
+    </span>
+  </div>
+  <div class="panel-body">
+    {% include "errors/errors.html" %}
+    {% include "errors/flash.html" %}
+
+    <form method="post" action="/admin/users/{{ user.id }}/update" enctype="multipart/form-data">
+
+      <!-- Row 1: Name + Email -->
+      <div class="row g-3 mb-3 anim-row-1">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Name</label>
+          <input type="text" name="name" value="{{ user.name }}" class="nas-control">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Email</label>
+          <input type="email" name="email" value="{{ user.email }}" class="nas-control">
+        </div>
+      </div>
+
+      <!-- Row 2: Role -->
+      <div class="row g-3 mb-3 anim-row-2">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Role</label>
+          <select name="role" class="nas-control nas-select-ctrl">
+            <option value="admin" {{ "selected" if user.role == "admin" else "" }}>Admin</option>
+            <option value="user"  {{ "selected" if user.role == "user"  else "" }}>User</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 3: Avatar -->
+      <div class="row g-3 mb-1 anim-row-3">
+        <div class="col-12">
+          <label class="nas-label">Avatar</label>
+          <div class="d-flex align-items-center gap-4 mt-1"
+               style="padding:16px 18px;background:#f8fafc;border:1px solid #e3e8ef;border-radius:8px;">
+            <img src="{{ user.image if user.image else '/static/dist/assets/images/faces-clipart/pic-1.png' }}"
+                 class="avatar-preview" alt="Current avatar">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--nas-night);margin-bottom:6px;">Change Avatar</div>
+              <input type="file" name="image" class="nas-control" accept="image/*"
+                     style="height:auto;padding:6px 12px;max-width:320px;">
+              <div class="form-hint">Leave empty to keep current avatar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+        <a href="/admin/users" class="btn-nas btn-nas-ghost btn-nas-sm">Cancel</a>
+        <button type="submit" class="btn-nas btn-nas-primary">
+          <i class="bi bi-check-lg me-1"></i> Update User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

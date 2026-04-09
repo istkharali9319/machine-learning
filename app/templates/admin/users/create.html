@@ -1,0 +1,137 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Create User{% endblock %}
+{% block page_breadcrumb %}Users › Create{% endblock %}
+{% block page_title_label %}CREATE USER{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .anim-header    { animation: fadeSlideDown .45s ease both; }
+  .anim-panel     { animation: fadeSlideUp  .45s ease both; animation-delay: .1s; }
+  .anim-row-1     { animation: fadeSlideUp  .4s  ease both; animation-delay: .2s; }
+  .anim-row-2     { animation: fadeSlideUp  .4s  ease both; animation-delay: .32s; }
+  .anim-row-3     { animation: fadeSlideUp  .4s  ease both; animation-delay: .44s; }
+  .anim-footer    { animation: fadeIn        .4s  ease both; animation-delay: .56s; }
+
+  /* Input focus lift */
+  .nas-control {
+    transition: border-color .2s, box-shadow .2s, transform .15s !important;
+  }
+  .nas-control:focus {
+    transform: translateY(-1px);
+  }
+
+  /* Button submit pulse on hover */
+  .btn-nas-primary {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-nas-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,81,137,.25);
+  }
+  .btn-nas-primary:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  /* Ghost button hover */
+  .btn-nas-ghost {
+    transition: background .15s, transform .15s !important;
+  }
+  .btn-nas-ghost:hover { transform: translateY(-1px); }
+
+  /* Back button */
+  .btn-nas-outline {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-nas-outline:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,81,137,.12);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Create User</h1>
+    <p class="page-subtitle mb-0">Add a new admin or user account</p>
+  </div>
+  <a href="/admin/users" class="btn-nas btn-nas-outline btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to Users
+  </a>
+</div>
+
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-person-plus-fill me-2" style="color:var(--nas-blue)"></i>Account Details</span>
+    <small style="font-size:11px;color:var(--nas-gray)">* required</small>
+  </div>
+  <div class="panel-body">
+    {% include "errors/errors.html" %}
+    {% include "errors/flash.html" %}
+    <form method="post" action="/admin/users/store" enctype="multipart/form-data">
+
+      <div class="row g-3 mb-3 anim-row-1">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Name <span class="req">*</span></label>
+          <input type="text" name="name"
+                 value="{{ form_data.name if form_data else '' }}"
+                 class="nas-control" placeholder="Full name">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Email <span class="req">*</span></label>
+          <input type="email" name="email"
+                 value="{{ form_data.email if form_data else '' }}"
+                 class="nas-control" placeholder="user@example.com">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3 anim-row-2">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Role <span class="req">*</span></label>
+          <select name="role" class="nas-control nas-select-ctrl">
+            <option value="admin">Admin</option>
+            <option value="user" selected>User</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Password <span class="req">*</span></label>
+          <input type="password" name="password"
+                 value="{{ form_data.password if form_data else '' }}"
+                 class="nas-control" placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-1 anim-row-3">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Profile Image</label>
+          <input type="file" name="image" class="nas-control" style="height:auto;padding:6px 12px;">
+        </div>
+      </div>
+
+      <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+        <a href="/admin/users" class="btn-nas btn-nas-ghost btn-nas-sm">Cancel</a>
+        <button type="submit" class="btn-nas btn-nas-primary">
+          <i class="bi bi-check-lg me-1"></i> Create User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{%- set _n = request.session.get('name','') -%}
+{%- set _p = _n.split() -%}
+{%- if _p|length >= 2 -%}{%- set _ini = _p[0][0]|upper ~ _p[-1][0]|upper -%}
+{%- elif _p -%}{%- set _ini = (_p[0][:2])|upper -%}
+{%- else -%}{%- set _ini = '??' -%}
+{%- endif -%}
+
+<nav id="sidebar">
+
+  <div class="sidebar-logo">
+    <img src="/static/dist/assets/images/istkhar-logo.svg"
+         alt="Istkhar"
+         style="width:60px;height:auto;display:block;">
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section-lbl">Main</div>
+
+    <a class="nas-link {% if request.url.path == '/admin/dashboard' %}active{% endif %}"
+       href="/admin/dashboard">
+      <i class="bi bi-house-fill"></i> Dashboard
+    </a>
+
+    {% if request.session.get('role') == 'admin' %}
+    <a class="nas-link {% if '/admin/users' in request.url.path %}active{% endif %}"
+       data-bs-toggle="collapse"
+       data-bs-target="#colUsers"
+       aria-expanded="{% if '/admin/users' in request.url.path %}true{% else %}false{% endif %}">
+      <i class="bi bi-people-fill"></i> User Management
+      <i class="bi bi-chevron-right caret ms-auto"></i>
+    </a>
+    <div class="collapse nas-submenu {% if '/admin/users' in request.url.path %}show{% endif %}"
+         id="colUsers">
+      <a class="sub-link {% if request.url.path == '/admin/users' %}active{% endif %}"
+         href="/admin/users">All Users</a>
+      <a class="sub-link {% if request.url.path == '/admin/users/create' %}active{% endif %}"
+         href="/admin/users/create">Add User</a>
+    </div>
+    {% endif %}
+
+    <a class="nas-link {% if '/admin/pdf-extraction' in request.url.path %}active{% endif %}"
+       href="/admin/pdf-extraction">
+      <i class="bi bi-file-pdf-fill"></i> PDF Extraction
+    </a>
+  </div>
+
+
+</nav>

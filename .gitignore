@@ -1,0 +1,53 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build/distribution
+build/
+*.egg-info/
+
+# Logs
+*.log
+
+# Local databases and dumps
+*.sqlite3
+*.db
+*.sql
+
+# Generated export artifacts
+app/static/exports/
+*.csv
+*.xlsx
+
+# Git internals when copied accidentally
+.git/
