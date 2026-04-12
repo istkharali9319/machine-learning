@@ -1,0 +1,40 @@
+<h1>Preview</h1>{% extends "admin/layouts/base.html" %}
+
+{% block title %}Pandas Summary{% endblock %}
+{% block page_breadcrumb %}Pandas{% endblock %}
+{% block page_title_label %}PANDAS Missing Data{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="page-title">Pandas Missing</h1>
+    <p class="page-subtitle mb-0">Missing values in your pandas data</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-people-fill me-2" style="color:var(--nas-blue)"></i>Sheet Preview</span>
+    <div>
+    <div class="right">
+        <label class="btn btn-success">{{  shape[0] }} Rows, {{ shape[1] }} Columns</label>
+    </div>
+  </div>
+  </div>
+  <div class="table-responsive">
+    <img src="{{ filepath }}" alt="Missing Values Graph">
+    <table class="nas-table">
+      <thead>
+        <tr>
+           
+        </tr>
+      </thead>
+      <tbody>
+        
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

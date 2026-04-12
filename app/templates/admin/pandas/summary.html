@@ -1,1 +1,54 @@
-<h1>Hello</h1>
+<h1>Preview</h1>{% extends "admin/layouts/base.html" %}
+
+{% block title %}Pandas Summary{% endblock %}
+{% block page_breadcrumb %}Pandas{% endblock %}
+{% block page_title_label %}PANDAS Summary{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="page-title">Pandas Summary</h1>
+    <p class="page-subtitle mb-0">Summary of your pandas data</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-people-fill me-2" style="color:var(--nas-blue)"></i>Sheet Preview</span>
+    <div>
+    <div class="right">
+        <label class="btn btn-success">{{  shape[0] }} Rows, {{ shape[1] }} Columns</label>
+    </div>
+  </div>
+  </div>
+  
+
+  {% include "errors/errors.html" %}
+  {% include "errors/flash.html" %}
+
+  <div class="table-responsive">
+    <table class="nas-table">
+      <thead>
+        <tr>
+            <!-- <th>Stat</th> -->
+            {% for col in columns %}
+            <th>{{ col }}</th>
+            {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+            <!-- <td><strong>{{ row.stat }}</strong></td> -->
+            {% for col in columns %}
+            <td>{{ row[col] }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
