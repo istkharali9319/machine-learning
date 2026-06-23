@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from app.core.templates import templates
 from app.utils.flash import get_flashes
 
-router = APIRouter()
+router = APIRouter(tags=["admin"], include_in_schema=False)
 
 CSV_DIR = Path("app/static/exports/pdf-extraction")
 

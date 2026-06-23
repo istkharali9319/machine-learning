@@ -22,6 +22,7 @@ from app.core.templates import templates
 router = APIRouter(
     prefix="/admin",
     tags=["Admin PDF Extraction"],
+    include_in_schema=False
 )
 
 

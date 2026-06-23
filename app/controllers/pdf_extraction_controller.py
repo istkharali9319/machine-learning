@@ -16,6 +16,7 @@ from app.utils.flash import get_flashes
 router = APIRouter(
     prefix="/admin",
     tags=["Admin PDF Extraction"],
+    include_in_schema=False
 )
 
 EXPORT_DIR = Path("app/static/exports/pdf-extraction")

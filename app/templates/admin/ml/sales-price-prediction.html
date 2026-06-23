@@ -1,0 +1,224 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Sales Price Prediction{% endblock %}
+{% block page_breadcrumb %}ML › Sales Price Prediction{% endblock %}
+{% block page_title_label %}SALES PRICE PREDICTION{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim-header { animation: fadeSlideDown .45s ease both; }
+  .anim-panel  { animation: fadeSlideUp  .45s ease both; animation-delay: .1s; }
+  .anim-row-1  { animation: fadeSlideUp  .4s  ease both; animation-delay: .2s; }
+  .anim-row-2  { animation: fadeSlideUp  .4s  ease both; animation-delay: .32s; }
+  .anim-row-3  { animation: fadeSlideUp  .4s  ease both; animation-delay: .4s; }
+  .anim-footer { animation: fadeSlideUp  .4s  ease both; animation-delay: .48s; }
+
+  .nas-control { transition: border-color .2s, box-shadow .2s, transform .15s !important; }
+  .nas-control:focus { transform: translateY(-1px); }
+
+  .btn-nas-primary { transition: background .15s, transform .15s, box-shadow .2s !important; }
+  .btn-nas-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(26,158,95,.25); }
+  .btn-nas-primary:active { transform: translateY(0); box-shadow: none; }
+
+  .prediction-result {
+    background: linear-gradient(135deg, #e6f9f1 0%, #d0f5e8 100%);
+    border: 1px solid #7ed9b0;
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .prediction-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #1a9e5f;
+    line-height: 1;
+  }
+  .prediction-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #778591;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+  .input-hint { font-size: 11px; color: #a0aab4; margin-top: 4px; }
+  .section-divider {
+    font-size: 11px;
+    font-weight: 700;
+    color: #778591;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border-bottom: 1px solid #e3e8ef;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Sales Price Prediction</h1>
+    <p class="page-subtitle mb-0">Forecast sales revenue based on product and market inputs</p>
+  </div>
+  <a href="/admin/machine-learning" class="btn-nas btn-nas-ghost btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to ML Hub
+  </a>
+</div>
+
+{% if prediction is defined and prediction is not none %}
+<div class="panel anim-panel mb-4">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-graph-up-arrow me-2" style="color:#1a9e5f"></i>Prediction Result</span>
+  </div>
+  <div class="panel-body">
+    <div class="prediction-result">
+      <div class="row align-items-center g-3">
+        <div class="col-auto">
+          <div class="prediction-label">Predicted Revenue</div>
+          <div class="prediction-value">
+            ${{ "{:,.0f}".format(prediction|float) }}
+          </div>
+        </div>
+        <div class="col">
+          <div class="mt-2" style="color:#778591;font-size:12px;">
+            <i class="bi bi-info-circle me-1"></i>
+            This is a model estimate. Actual sales may differ based on market conditions.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% include "errors/errors.html" %}
+{% include "errors/flash.html" %}
+
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-cart3 me-2" style="color:#1a9e5f"></i>Sales Details</span>
+    <small style="font-size:11px;color:var(--nas-gray)"><span style="color:#e53e3e;">*</span> required fields</small>
+  </div>
+  <div class="panel-body">
+    <form action="/admin/machine-learning/sales-price-prediction" method="post">
+
+      <!-- Product Info -->
+      <div class="section-divider">Product Information</div>
+      <div class="row g-3 mb-3 anim-row-1">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Product Category <span class="req">*</span></label>
+          <select name="category" class="nas-control nas-select-ctrl" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="electronics"  {% if category == 'electronics' %}selected{% endif %}>Electronics</option>
+            <option value="clothing"     {% if category == 'clothing' %}selected{% endif %}>Clothing</option>
+            <option value="furniture"    {% if category == 'furniture' %}selected{% endif %}>Furniture</option>
+            <option value="food"         {% if category == 'food' %}selected{% endif %}>Food & Beverage</option>
+            <option value="automotive"   {% if category == 'automotive' %}selected{% endif %}>Automotive</option>
+            <option value="health"       {% if category == 'health' %}selected{% endif %}>Health & Beauty</option>
+            <option value="sports"       {% if category == 'sports' %}selected{% endif %}>Sports & Outdoors</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Units Sold <span class="req">*</span></label>
+          <input type="number" name="units_sold" class="nas-control"
+                 value="{{ units_sold or '' }}"
+                 placeholder="e.g. 250" min="1" required>
+          <div class="input-hint">Number of units expected to sell</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Unit Price ($) <span class="req">*</span></label>
+          <input type="number" name="unit_price" class="nas-control"
+                 value="{{ unit_price or '' }}"
+                 placeholder="e.g. 49.99" min="0" step="0.01" required>
+          <div class="input-hint">Price per single unit</div>
+        </div>
+      </div>
+
+      <!-- Market Info -->
+      <div class="section-divider mt-3">Market Information</div>
+      <div class="row g-3 mb-3 anim-row-2">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Region</label>
+          <select name="region" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select region</option>
+            <option value="north"     {% if region == 'north' %}selected{% endif %}>North</option>
+            <option value="south"     {% if region == 'south' %}selected{% endif %}>South</option>
+            <option value="east"      {% if region == 'east' %}selected{% endif %}>East</option>
+            <option value="west"      {% if region == 'west' %}selected{% endif %}>West</option>
+            <option value="central"   {% if region == 'central' %}selected{% endif %}>Central</option>
+            <option value="online"    {% if region == 'online' %}selected{% endif %}>Online</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Season / Month</label>
+          <select name="season" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select season</option>
+            <option value="q1" {% if season == 'q1' %}selected{% endif %}>Q1 (Jan – Mar)</option>
+            <option value="q2" {% if season == 'q2' %}selected{% endif %}>Q2 (Apr – Jun)</option>
+            <option value="q3" {% if season == 'q3' %}selected{% endif %}>Q3 (Jul – Sep)</option>
+            <option value="q4" {% if season == 'q4' %}selected{% endif %}>Q4 (Oct – Dec)</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Discount (%)</label>
+          <input type="number" name="discount" class="nas-control"
+                 value="{{ discount or '' }}"
+                 placeholder="e.g. 10" min="0" max="100">
+          <div class="input-hint">Percentage discount applied</div>
+        </div>
+      </div>
+
+      <!-- Marketing -->
+      <div class="section-divider mt-3">Marketing</div>
+      <div class="row g-3 mb-3 anim-row-3">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Advertising Spend ($)</label>
+          <input type="number" name="ad_spend" class="nas-control"
+                 value="{{ ad_spend or '' }}"
+                 placeholder="e.g. 5000" min="0">
+          <div class="input-hint">Total marketing budget for the product</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Channel</label>
+          <select name="channel" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select channel</option>
+            <option value="retail"    {% if channel == 'retail' %}selected{% endif %}>Retail Store</option>
+            <option value="online"    {% if channel == 'online' %}selected{% endif %}>Online / E-commerce</option>
+            <option value="wholesale" {% if channel == 'wholesale' %}selected{% endif %}>Wholesale</option>
+            <option value="direct"    {% if channel == 'direct' %}selected{% endif %}>Direct Sales</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Customer Segment</label>
+          <select name="segment" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select segment</option>
+            <option value="b2c"       {% if segment == 'b2c' %}selected{% endif %}>B2C (Consumer)</option>
+            <option value="b2b"       {% if segment == 'b2b' %}selected{% endif %}>B2B (Business)</option>
+            <option value="enterprise"{% if segment == 'enterprise' %}selected{% endif %}>Enterprise</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+        <button type="reset" class="btn-nas btn-nas-ghost btn-nas-sm">
+          <i class="bi bi-x-lg me-1"></i> Reset
+        </button>
+        <button type="submit" class="btn-nas btn-nas-primary" style="background:#1a9e5f;border-color:#1a9e5f;">
+          <i class="bi bi-cpu me-1"></i> Predict Revenue
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

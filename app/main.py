@@ -11,6 +11,9 @@ from app.controllers.auth import auth_controller, admin_controller, user_control
 from app.controllers.category import category_controller
 from app.controllers.pandas import pandas_controller
 from app.controllers import pdf_extraction_controller
+from app.controllers.ml import linear_regression_controller
+from app.routes.web import router as web_router
+from app.routes.api import router as api_router
 
 from app.core.templates import templates
 
@@ -128,10 +131,13 @@ def root(request: Request):
 
 # =====================================================
 # Include Routers
-# =====================================================
-app.include_router(auth_controller.router)
-app.include_router(admin_controller.router)
-app.include_router(user_controller.router)
-app.include_router(category_controller.router)
-app.include_router(pdf_extraction_controller.router)
-app.include_router(pandas_controller.router)
+# # =====================================================
+# app.include_router(auth_controller.router)
+# app.include_router(admin_controller.router)
+# app.include_router(user_controller.router)
+# app.include_router(category_controller.router)
+# app.include_router(pdf_extraction_controller.router)
+# app.include_router(pandas_controller.router)
+# app.include_router(linear_regression_controller.router)
+app.include_router(web_router)
+app.include_router(api_router,prefix="/api/v1", tags=["API"], include_in_schema=True)

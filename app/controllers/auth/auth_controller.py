@@ -9,7 +9,7 @@ from app.services.auth.auth_service import authenticate_user, hash_password, ver
 from app.services.auth.user_service import register_user, get_user_by_id, update_user
 from app.utils.flash import flash,get_flashes
 from app.core.templates import templates    
-router = APIRouter()
+router = APIRouter(tags=["auth"],include_in_schema=False)
 
 @router.get("/login")
 def login_page(request: Request):

@@ -1,0 +1,250 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}Student Grade Prediction{% endblock %}
+{% block page_breadcrumb %}ML › Student Grade Prediction{% endblock %}
+{% block page_title_label %}STUDENT GRADE PREDICTION{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim-header { animation: fadeSlideDown .45s ease both; }
+  .anim-panel  { animation: fadeSlideUp  .45s ease both; animation-delay: .1s; }
+  .anim-row-1  { animation: fadeSlideUp  .4s  ease both; animation-delay: .2s; }
+  .anim-row-2  { animation: fadeSlideUp  .4s  ease both; animation-delay: .32s; }
+  .anim-row-3  { animation: fadeSlideUp  .4s  ease both; animation-delay: .4s; }
+  .anim-footer { animation: fadeSlideUp  .4s  ease both; animation-delay: .48s; }
+
+  .nas-control { transition: border-color .2s, box-shadow .2s, transform .15s !important; }
+  .nas-control:focus { transform: translateY(-1px); }
+
+  .btn-nas-primary { transition: background .15s, transform .15s, box-shadow .2s !important; }
+  .btn-nas-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(224,112,0,.25); }
+  .btn-nas-primary:active { transform: translateY(0); box-shadow: none; }
+
+  .prediction-result {
+    background: linear-gradient(135deg, #fff8ee 0%, #fff1d6 100%);
+    border: 1px solid #f5c97a;
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+
+  .grade-display {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .grade-a { background: #e6f9f1; color: #1a9e5f; border: 3px solid #7ed9b0; }
+  .grade-b { background: #e7f0fb; color: #0051a2; border: 3px solid #93c5f5; }
+  .grade-c { background: #fff4e6; color: #e07000; border: 3px solid #f5c97a; }
+  .grade-d { background: #fef2f2; color: #c53030; border: 3px solid #fca5a5; }
+  .grade-f { background: #f3f4f6; color: #4b5563; border: 3px solid #d1d5db; }
+
+  .grade-desc {
+    font-size: 13px;
+    color: #778591;
+    margin-top: 6px;
+  }
+
+  .prediction-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #778591;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+  .input-hint { font-size: 11px; color: #a0aab4; margin-top: 4px; }
+  .section-divider {
+    font-size: 11px;
+    font-weight: 700;
+    color: #778591;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border-bottom: 1px solid #e3e8ef;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">Student Grade Prediction</h1>
+    <p class="page-subtitle mb-0">Predict a student's final grade based on academic and behavioral inputs</p>
+  </div>
+  <a href="/admin/machine-learning" class="btn-nas btn-nas-ghost btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to ML Hub
+  </a>
+</div>
+
+{% if prediction is defined and prediction is not none %}
+<div class="panel anim-panel mb-4">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-award-fill me-2" style="color:#e07000"></i>Prediction Result</span>
+  </div>
+  <div class="panel-body">
+    <div class="prediction-result">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+
+        {% set g = prediction|upper %}
+        <div class="grade-display
+          {% if g == 'A' %}grade-a
+          {% elif g == 'B' %}grade-b
+          {% elif g == 'C' %}grade-c
+          {% elif g == 'D' %}grade-d
+          {% else %}grade-f{% endif %}">
+          {{ g }}
+        </div>
+
+        <div>
+          <div class="prediction-label">Predicted Grade</div>
+          <div style="font-size:1.5rem;font-weight:800;color:#1a2333;">
+            {% if g == 'A' %}Excellent
+            {% elif g == 'B' %}Good
+            {% elif g == 'C' %}Average
+            {% elif g == 'D' %}Below Average
+            {% else %}Needs Improvement{% endif %}
+          </div>
+          <div class="grade-desc">
+            {% if g == 'A' %}Outstanding performance — keep up the great work!
+            {% elif g == 'B' %}Strong performance — minor improvements will make a big difference.
+            {% elif g == 'C' %}Satisfactory — there is room to grow with more focus and practice.
+            {% elif g == 'D' %}Struggling — additional support and study time is recommended.
+            {% else %}At risk — immediate intervention and guidance is advised.{% endif %}
+          </div>
+          <div class="mt-2" style="color:#778591;font-size:12px;">
+            <i class="bi bi-info-circle me-1"></i>
+            This is a model estimate based on the inputs provided. Actual grades may vary.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% include "errors/errors.html" %}
+{% include "errors/flash.html" %}
+
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-person-workspace me-2" style="color:#e07000"></i>Student Information</span>
+    <small style="font-size:11px;color:var(--nas-gray)"><span style="color:#e53e3e;">*</span> required fields</small>
+  </div>
+  <div class="panel-body">
+    <form action="/admin/machine-learning/student-grade-prediction" method="post">
+
+      <!-- Academic Performance -->
+      <div class="section-divider">Academic Performance</div>
+      <div class="row g-3 mb-3 anim-row-1">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Midterm Score (0–100) <span class="req">*</span></label>
+          <input type="number" name="midterm_score" class="nas-control"
+                 value="{{ midterm_score or '' }}"
+                 placeholder="e.g. 72" min="0" max="100" required>
+          <div class="input-hint">Score obtained in the midterm exam</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Assignment Average (0–100) <span class="req">*</span></label>
+          <input type="number" name="assignment_avg" class="nas-control"
+                 value="{{ assignment_avg or '' }}"
+                 placeholder="e.g. 80" min="0" max="100" required>
+          <div class="input-hint">Average score across all submitted assignments</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Quiz Average (0–100)</label>
+          <input type="number" name="quiz_avg" class="nas-control"
+                 value="{{ quiz_avg or '' }}"
+                 placeholder="e.g. 68" min="0" max="100">
+          <div class="input-hint">Average score across all quizzes</div>
+        </div>
+      </div>
+
+      <!-- Attendance & Habits -->
+      <div class="section-divider mt-3">Attendance &amp; Study Habits</div>
+      <div class="row g-3 mb-3 anim-row-2">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Attendance (%) <span class="req">*</span></label>
+          <input type="number" name="attendance" class="nas-control"
+                 value="{{ attendance or '' }}"
+                 placeholder="e.g. 85" min="0" max="100" required>
+          <div class="input-hint">Percentage of classes attended</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Study Hours / Week <span class="req">*</span></label>
+          <input type="number" name="study_hours" class="nas-control"
+                 value="{{ study_hours or '' }}"
+                 placeholder="e.g. 15" min="0" max="168" required>
+          <div class="input-hint">Hours spent studying per week</div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Practice Tests Completed</label>
+          <input type="number" name="practice_tests" class="nas-control"
+                 value="{{ practice_tests or '' }}"
+                 placeholder="e.g. 4" min="0">
+          <div class="input-hint">Number of mock / practice tests taken</div>
+        </div>
+      </div>
+
+      <!-- Additional Factors -->
+      <div class="section-divider mt-3">Additional Factors</div>
+      <div class="row g-3 mb-3 anim-row-3">
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Education Level</label>
+          <select name="education_level" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select level</option>
+            <option value="school"     {% if education_level == 'school' %}selected{% endif %}>School</option>
+            <option value="college"    {% if education_level == 'college' %}selected{% endif %}>College</option>
+            <option value="university" {% if education_level == 'university' %}selected{% endif %}>University</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Parental Education Level</label>
+          <select name="parent_education" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select level</option>
+            <option value="none"        {% if parent_education == 'none' %}selected{% endif %}>None</option>
+            <option value="high_school" {% if parent_education == 'high_school' %}selected{% endif %}>High School</option>
+            <option value="college"     {% if parent_education == 'college' %}selected{% endif %}>College</option>
+            <option value="university"  {% if parent_education == 'university' %}selected{% endif %}>University</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+          <label class="nas-label">Extracurricular Activities</label>
+          <select name="extracurricular" class="nas-control nas-select-ctrl">
+            <option value="" disabled selected>Select option</option>
+            <option value="yes" {% if extracurricular == 'yes' %}selected{% endif %}>Yes</option>
+            <option value="no"  {% if extracurricular == 'no' %}selected{% endif %}>No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+        <button type="reset" class="btn-nas btn-nas-ghost btn-nas-sm">
+          <i class="bi bi-x-lg me-1"></i> Reset
+        </button>
+        <button type="submit" class="btn-nas btn-nas-primary" style="background:#e07000;border-color:#e07000;">
+          <i class="bi bi-cpu me-1"></i> Predict Grade
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

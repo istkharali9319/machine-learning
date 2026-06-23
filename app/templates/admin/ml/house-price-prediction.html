@@ -1,0 +1,157 @@
+{% extends "admin/layouts/base.html" %}
+
+{% block title %}House Price Prediction{% endblock %}
+{% block page_breadcrumb %}ML › House Price Prediction{% endblock %}
+{% block page_title_label %}HOUSE PRICE PREDICTION{% endblock %}
+
+{% block extra_css %}
+<style>
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim-header { animation: fadeSlideDown .45s ease both; }
+  .anim-panel  { animation: fadeSlideUp  .45s ease both; animation-delay: .1s; }
+  .anim-row-1  { animation: fadeSlideUp  .4s  ease both; animation-delay: .2s; }
+  .anim-footer { animation: fadeSlideUp  .4s  ease both; animation-delay: .32s; }
+
+  .nas-control {
+    transition: border-color .2s, box-shadow .2s, transform .15s !important;
+  }
+  .nas-control:focus { transform: translateY(-1px); }
+
+  .btn-nas-primary {
+    transition: background .15s, transform .15s, box-shadow .2s !important;
+  }
+  .btn-nas-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,81,137,.25);
+  }
+  .btn-nas-primary:active { transform: translateY(0); box-shadow: none; }
+
+  .prediction-result {
+    background: linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 100%);
+    border: 1px solid #b8d9f5;
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .prediction-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--nas-blue, #0051a2);
+    line-height: 1;
+  }
+  .prediction-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #778591;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+  .input-hint {
+    font-size: 11px;
+    color: #a0aab4;
+    margin-top: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4 anim-header">
+  <div>
+    <h1 class="page-title">House Price Prediction</h1>
+    <p class="page-subtitle mb-0">Enter property details to predict the estimated market price</p>
+  </div>
+  <a href="/admin/machine-learning" class="btn-nas btn-nas-ghost btn-nas-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to ML Hub
+  </a>
+</div>
+
+{% if prediction is defined and prediction is not none %}
+<div class="panel anim-panel mb-4">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-graph-up-arrow me-2" style="color:var(--nas-blue)"></i>Prediction Result</span>
+  </div>
+  <div class="panel-body">
+    <div class="prediction-result">
+      <div class="row align-items-center g-3">
+        <div class="col-auto">
+          <div class="prediction-label">Estimated Price</div>
+          <div class="prediction-value">
+            ${{ "{:,.0f}".format(prediction|float) }}
+          </div>
+        </div>
+        <div class="col">
+          <div class="row g-2">
+            {% if area %}
+            <div class="col-6 col-md-3">
+              <div class="prediction-label">Area</div>
+              <div style="font-weight:700;font-size:14px;color:#1a2333;">{{ area }} sq ft</div>
+            </div>
+            {% endif %}
+            {% if bedrooms %}
+            <div class="col-6 col-md-3">
+              <div class="prediction-label">Bedrooms</div>
+              <div style="font-weight:700;font-size:14px;color:#1a2333;">{{ bedrooms }}</div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="mt-2" style="color:#778591;font-size:12px;">
+            <i class="bi bi-info-circle me-1"></i>
+            This is a model estimate based on the inputs provided. Actual prices may vary.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% include "errors/errors.html" %}
+{% include "errors/flash.html" %}
+
+<div class="panel anim-panel">
+  <div class="panel-header">
+    <span class="panel-title"><i class="bi bi-house-fill me-2" style="color:var(--nas-blue)"></i>Property Details</span>
+    <small style="font-size:11px;color:var(--nas-gray)"><span style="color:#e53e3e;">*</span> required fields</small>
+  </div>
+  <div class="panel-body">
+    <form action="/admin/machine-learning/house-price-prediction" method="post">
+
+      <div class="row g-3 mb-3 anim-row-1">
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Area (sq ft) <span class="req">*</span></label>
+          <input type="number" name="area" class="nas-control"
+                 value="{{ area or old_area or '' }}"
+                 placeholder="e.g. 1500" min="100" max="100000" required>
+          <div class="input-hint">Total built-up area in square feet</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="nas-label">Bedrooms <span class="req">*</span></label>
+          <input type="number" name="bedrooms" class="nas-control"
+                 value="{{ bedrooms or old_bedrooms or '' }}"
+                 placeholder="e.g. 3" min="1" max="20" required>
+          <div class="input-hint">Number of bedrooms</div>
+        </div>
+      </div>
+
+      <div class="form-footer-bar anim-footer" style="margin:-18px;margin-top:18px;">
+        <button type="reset" class="btn-nas btn-nas-ghost btn-nas-sm">
+          <i class="bi bi-x-lg me-1"></i> Reset
+        </button>
+        <button type="submit" class="btn-nas btn-nas-primary">
+          <i class="bi bi-cpu me-1"></i> Predict Price
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

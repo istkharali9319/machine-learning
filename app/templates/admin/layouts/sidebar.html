@@ -71,5 +71,23 @@
       <a class="sub-link {% if request.url.path == '/admin/pandas/clean' %}active{% endif %}"
          href="/admin/pandas/clean">Clean</a>
     </div>
+    <a class="nas-link {% if '/admin/machine-learning' in request.url.path %}active{% endif %}"
+       data-bs-toggle="collapse"
+       data-bs-target="#colMachineLearning"
+       aria-expanded="{% if '/admin/machine-learning' in request.url.path %}true{% else %}false{% endif %}">
+      <i class="bi bi-cpu-fill"></i> Machine Learning
+      <i class="bi bi-chevron-right caret ms-auto"></i>
+    </a>
+    <div class="collapse nas-submenu {% if '/admin/machine-learning' in request.url.path %}show{% endif %}"
+         id="colMachineLearning">
+      <a class="sub-link {% if request.url.path == '/admin/machine-learning' %}active{% endif %}"
+         href="/admin/machine-learning">Overview</a>
+      <a class="sub-link {% if request.url.path == '/admin/machine-learning/house-price-prediction' %}active{% endif %}"
+         href="/admin/machine-learning/house-price-prediction">House Price Prediction</a>
+      <a class="sub-link {% if request.url.path == '/admin/machine-learning/sales-price-prediction' %}active{% endif %}"
+         href="/admin/machine-learning/sales-price-prediction">Sales Price Prediction</a>
+      <a class="sub-link {% if request.url.path == '/admin/machine-learning/student-score-prediction' %}active{% endif %}"
+         href="/admin/machine-learning/student-score-prediction">Student Score Prediction</a>
+    </div>
   </div>
 </nav>

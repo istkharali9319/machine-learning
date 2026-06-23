@@ -15,7 +15,8 @@ from app.dependencies.role_checker import require_role
 
 router = APIRouter(
     prefix="/admin",
-    tags=["Admin Users"]
+    tags=["Admin Users"],
+    include_in_schema=False
 )
 
 @router.get("/profile")

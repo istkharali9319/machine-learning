@@ -8,7 +8,8 @@ import uuid
 
 router = APIRouter(
     prefix="/admin/pandas",
-    tags = ["Pandas"]
+    tags = ["Pandas"],
+    include_in_schema=False
 )
 CSV_FILE_PATH="app/static/files/students.xlsx"
 
